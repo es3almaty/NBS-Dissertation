@@ -2,10 +2,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import shutil
 import time
 from pathlib import Path
 from threading import Lock
+
+
+class InvalidJobId(ValueError):
+    """An identifier does not name an application-owned result directory."""
 
 
 class JobStore:
@@ -16,14 +21,21 @@ class JobStore:
     """
 
     def __init__(self, root: Path, ttl_seconds: int):
-        self.root = root
+        self.root = root.resolve()
         self.ttl_seconds = ttl_seconds
         self.root.mkdir(parents=True, exist_ok=True)
         self._lock = Lock()
         self._expiry_tasks: dict[str, asyncio.Task] = {}
 
     def job_dir(self, job_id: str) -> Path:
-        return self.root / job_id
+        # Match uuid.uuid4().hex exactly; never normalize user-supplied paths.
+        if not isinstance(job_id, str) or re.fullmatch(r"[0-9a-f]{32}", job_id) is None:
+            raise InvalidJobId("Invalid temporary result identifier")
+        path = self.root / job_id
+        # Reject aliases as well as escapes, including dangling symlinks.
+        if path.is_symlink() or path.resolve().parent != self.root:
+            raise InvalidJobId("Invalid temporary result identifier")
+        return path
 
     def create(self, job_id: str) -> Path:
         path = self.job_dir(job_id)
@@ -59,7 +71,7 @@ class JobStore:
         self.root.mkdir(parents=True, exist_ok=True)
         now = time.time()
         for child in list(self.root.iterdir()):
-            if not child.is_dir():
+            if child.is_symlink() or not child.is_dir():
                 continue
             meta = child / "job.json"
             expired = False
@@ -75,6 +87,13 @@ class JobStore:
                 shutil.rmtree(child, ignore_errors=True)
 
     def schedule_expiry(self, job_id: str) -> None:
+        self.job_dir(job_id)
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            # Request-time cleanup still applies without an event loop.
+            return
+
         async def expire() -> None:
             try:
                 await asyncio.sleep(self.ttl_seconds)
@@ -82,12 +101,8 @@ class JobStore:
             finally:
                 self._expiry_tasks.pop(job_id, None)
 
-        try:
-            task = asyncio.create_task(expire())
-            self._expiry_tasks[job_id] = task
-        except RuntimeError:
-            # No running event loop (e.g. some tests). Request-time cleanup still applies.
-            pass
+        task = loop.create_task(expire())
+        self._expiry_tasks[job_id] = task
 
     def shutdown(self) -> None:
         # Privacy-first: delete all temporary result files when the process stops.

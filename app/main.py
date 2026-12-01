@@ -11,7 +11,7 @@ from pathlib import Path
 
 import anyio
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -21,7 +21,7 @@ from dissertation_formatter.models import ComponentStatus
 from dissertation_formatter.translations import display_component
 
 from .i18n import LANGUAGES, get_text
-from .storage import JobStore
+from .storage import InvalidJobId, JobStore
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = BASE_DIR / "app"
@@ -99,6 +99,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
+
+
+@app.exception_handler(InvalidJobId)
+async def invalid_result_identifier(request: Request, exc: InvalidJobId):
+    return JSONResponse(status_code=404, content={"detail": "Temporary result not found"})
 
 
 @app.middleware("http")
@@ -240,6 +245,7 @@ async def process_document(
 
 @app.get("/result/{job_id}", response_class=HTMLResponse)
 def result(request: Request, job_id: str, lang: str = "en"):
+    store.job_dir(job_id)  # Reject malformed IDs before any cleanup or lookup.
     lang = _lang(lang)
     t = get_text(lang)
     store.cleanup_expired()
@@ -269,6 +275,7 @@ def result(request: Request, job_id: str, lang: str = "en"):
 
 @app.get("/download/{job_id}/{kind}")
 def download(job_id: str, kind: str):
+    store.job_dir(job_id)
     store.cleanup_expired()
     meta = store.load_metadata(job_id)
     if not meta or kind not in meta.get("files", {}):
