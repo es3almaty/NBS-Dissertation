@@ -66,7 +66,7 @@ Open the Netlify URL and verify:
 
 1. Home page loads through the Netlify URL.
 2. `/health` returns JSON with engine `v0.2`.
-3. Upload an incomplete dissertation and confirm RESUBMIT produces only the non-compliance report.
+3. Upload a synthetic draft with three missing critical components. Confirm RESUBMIT offers both the verified formatted draft and a non-compliance report.
 4. Confirm the browser URL remains the Netlify domain during upload, result display, and download.
 5. Confirm the generated files expire or delete after the configured TTL.
 

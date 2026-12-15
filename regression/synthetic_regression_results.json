@@ -6,7 +6,9 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "02_two_missing.docx",
@@ -15,16 +17,20 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "03_three_missing.docx",
     "status": "RESUBMIT",
     "missing_critical": 3,
-    "formatted": false,
+    "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "04_unmatched_citation.docx",
@@ -34,6 +40,7 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
       "UNMATCHED_CITATIONS"
     ]
   },
@@ -46,7 +53,8 @@
     "footnotes_present": false,
     "findings": [
       "CONTENTS_HEADING_MISMATCH",
-      "NUMERIC_CITATIONS_NO_BIBLIOGRAPHY"
+      "NUMERIC_CITATIONS_NO_BIBLIOGRAPHY",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -57,7 +65,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "DUPLICATE_TABLE_NUMBERS"
+      "DUPLICATE_TABLE_NUMBERS",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -68,7 +77,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "BROKEN_TABLE"
+      "BROKEN_TABLE",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -79,7 +89,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "DUPLICATE_PAGE_FIELDS"
+      "DUPLICATE_PAGE_FIELDS",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -92,6 +103,7 @@
     "findings": [
       "AUTOMATIC_WORD_NUMBERING_DETECTED",
       "NORMAL_THREE_SECTION_STRUCTURE",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
       "SECTION_CONCLUSIONS_MISSING"
     ]
   },
@@ -103,7 +115,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "CONTENTS_HEADING_MISMATCH"
+      "CONTENTS_HEADING_MISMATCH",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -114,6 +127,7 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
       "TABLE_PROSE_NUMERIC_INCONSISTENCY"
     ]
   },
@@ -125,7 +139,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "APPENDIX_REFERENCE_MISMATCH"
+      "APPENDIX_REFERENCE_MISMATCH",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -135,7 +150,9 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "14_caption_blank_wrap.docx",
@@ -145,7 +162,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "DUPLICATE_TABLE_NUMBERS"
+      "DUPLICATE_TABLE_NUMBERS",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -155,7 +173,9 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "16_malformed_figure_caption.docx",
@@ -165,7 +185,8 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
-      "DUPLICATE_FIGURE_NUMBERS"
+      "DUPLICATE_FIGURE_NUMBERS",
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
     ]
   },
   {
@@ -176,6 +197,7 @@
     "major_sections": 3,
     "footnotes_present": false,
     "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
       "REPEATED_METRIC_VALUE_INCONSISTENCY"
     ]
   },
@@ -186,7 +208,9 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   },
   {
     "fixture": "19_section_synthesis_phrase.docx",
@@ -195,6 +219,8 @@
     "formatted": true,
     "major_sections": 3,
     "footnotes_present": false,
-    "findings": []
+    "findings": [
+      "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED"
+    ]
   }
 ]

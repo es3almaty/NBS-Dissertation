@@ -27,12 +27,14 @@ def test_02_exactly_two_missing_is_conditional_and_formats(tmp_path):
     assert a.formatted_path and Path(a.formatted_path).exists()
 
 
-def test_03_three_missing_is_resubmit_and_no_format(tmp_path):
+def test_03_three_missing_is_resubmit_with_verified_format(tmp_path):
     p=build_base(tmp_path/'three_missing.docx',contents=False,summary=False,annotations=False)
     a=audit_document(p,tmp_path/'out','en')
     assert a.missing_critical_count==3
     assert a.status==SubmissionStatus.RESUBMIT
-    assert a.formatted_path is None
+    assert Path(a.formatted_path).is_file()
+    assert 'POST_FORMAT_CONTENT_INTEGRITY_VERIFIED' in codes(a)
+    assert '☐ Add/correct mandatory component: Contents' in [x.text for x in Document(a.report_path).paragraphs]
     assert 'NONCOMPLIANCE_REPORT' in a.report_path
 
 
@@ -217,3 +219,19 @@ def test_24_engine_never_releases_output_when_content_changes(tmp_path,monkeypat
     with pytest.raises(ContentIntegrityError):
         eng.audit_document(p,tmp_path/'out','en')
     assert not list((tmp_path/'out').glob('*FORMATTED_DISSERTATION.docx'))
+
+
+def test_incomplete_draft_with_content_loss_is_withheld(tmp_path, monkeypatch):
+    from dissertation_formatter import engine
+    real_format = engine.format_document
+    def changed(source, target, system):
+        fixes = real_format(source, target, system)
+        doc = Document(target)
+        doc.paragraphs[0].text = "Simulated accidental replacement"
+        doc.save(target)
+        return fixes
+    monkeypatch.setattr(engine, "format_document", changed)
+    source = build_base(tmp_path/"draft.docx", contents=False, summary=False, annotations=False)
+    with pytest.raises(engine.ContentIntegrityError):
+        audit_document(source, tmp_path/"out")
+    assert not list((tmp_path/"out").glob("*FORMATTED*.docx"))

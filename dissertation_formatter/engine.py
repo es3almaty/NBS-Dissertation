@@ -65,23 +65,23 @@ def audit_document(input_path: str|Path, output_dir: str|Path, language: str="en
     audit=AuditResult(str(input_path),language,status,missing,comps,pre,refs,tables,_dedupe_findings(findings),metadata=metadata)
     if write_outputs:
         stem=input_path.stem
-        if status!=SubmissionStatus.RESUBMIT:
-            formatted=out/f"{stem}_FORMATTED_DISSERTATION.docx"
-            audit.auto_fixes=format_document(input_path,formatted,refs.system)
-            try:
-                integrity=assert_content_integrity(input_path,formatted)
-            except ContentIntegrityError:
-                formatted.unlink(missing_ok=True)
-                raise
-            audit.metadata["post_format_content_integrity"]=integrity.to_dict()
-            audit.findings.append(Finding(
-                "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
-                "Post-format content integrity verified",
-                "Automated post-format verification confirmed that student text, table structure/text, media, hyperlinks and embedded content were preserved. Formatting output was released only after this check passed.",
-                Severity.ADVISORY,Action.FLAG,
-                evidence=integrity.details
-            ))
-            audit.formatted_path=str(formatted)
+        # Readiness controls the report, not access to verified formatting.
+        formatted=out/f"{stem}_FORMATTED_DISSERTATION.docx"
+        audit.auto_fixes=format_document(input_path,formatted,refs.system)
+        try:
+            integrity=assert_content_integrity(input_path,formatted)
+        except ContentIntegrityError:
+            formatted.unlink(missing_ok=True)
+            raise
+        audit.metadata["post_format_content_integrity"]=integrity.to_dict()
+        audit.findings.append(Finding(
+            "POST_FORMAT_CONTENT_INTEGRITY_VERIFIED",
+            "Post-format content integrity verified",
+            "Automated post-format verification confirmed that student text, table structure/text, media, hyperlinks and embedded content were preserved. Formatting output was released only after this check passed.",
+            Severity.ADVISORY,Action.FLAG,
+            evidence=integrity.details
+        ))
+        audit.formatted_path=str(formatted)
         report_name=f"{stem}_NONCOMPLIANCE_REPORT.docx" if status==SubmissionStatus.RESUBMIT else f"{stem}_COMPLIANCE_REPORT.docx"
         report=out/report_name;generate_report(audit,report);audit.report_path=str(report)
         with open(out/f"{stem}_audit.json","w",encoding="utf-8") as f:json.dump(audit.to_dict(),f,ensure_ascii=False,indent=2)

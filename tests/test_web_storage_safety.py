@@ -82,13 +82,10 @@ def test_synthetic_workflow(tmp_path, monkeypatch, language, status, options):
         assert report.status_code == 200
         assert Document(io.BytesIO(report.content)).paragraphs
         formatted = client.get(f'/download/{job_id}/formatted')
-        if status == 'RESUBMIT':
-            assert formatted.status_code == 404
-        else:
-            assert formatted.status_code == 200
-            output = tmp_path / 'downloaded.docx'
-            output.write_bytes(formatted.content)
-            assert verify_content_integrity(source, output).passed
+        assert formatted.status_code == 200
+        output = tmp_path / 'downloaded.docx'
+        output.write_bytes(formatted.content)
+        assert verify_content_integrity(source, output).passed
         assert source.read_bytes() == original
         assert workdirs and all(not path.exists() for path in workdirs)
         files = {p.name for p in web.store.job_dir(job_id).iterdir()}

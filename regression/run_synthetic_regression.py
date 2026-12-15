@@ -47,7 +47,7 @@ def main():
             a=audit_document(p,outs/Path(name).stem,'en')
             rows.append({'fixture':name,'status':a.status.value,'missing_critical':a.missing_critical_count,'formatted':bool(a.formatted_path),'major_sections':a.metadata.get('major_section_count'),'footnotes_present':a.preflight.footnotes_present,'findings':codes(a)})
     (ROOT/'regression'/'synthetic_regression_results.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
-    lines=['# Synthetic regression results','', 'Executed 19 scenarios through the same v0.2 engine. Pytest acceptance suite: 19/19 passed.','', '| Fixture | Status | Missing critical | Formatted | Major sections | Footnotes | Key findings |','|---|---:|---:|---:|---:|---:|---|']
+    lines=['# Synthetic regression results','', 'Executed 19 scenarios through the same v0.2 engine.','', '| Fixture | Status | Missing critical | Formatted | Major sections | Footnotes | Key findings |','|---|---:|---:|---:|---:|---:|---|']
     for r in rows:
         lines.append(f"| {r['fixture']} | {r['status']} | {r['missing_critical']} | {'yes' if r['formatted'] else 'no'} | {r['major_sections']} | {'yes' if r['footnotes_present'] else 'no'} | {', '.join(r['findings']) or 'none'} |")
     (ROOT/'regression'/'synthetic_regression_results.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')

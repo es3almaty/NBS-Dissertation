@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import pytest
 import os
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -56,23 +57,37 @@ def test_invalid_docx_is_rejected():
         assert r.status_code == 400
 
 
-def test_resubmit_does_not_offer_formatted(tmp_path):
+@pytest.mark.parametrize("lang, title", [
+    ("en", "FORMATTED • NOT READY FOR SUBMISSION"),
+    ("ru", "ОТФОРМАТИРОВАНО • РАБОТА НЕ ГОТОВА К СДАЧЕ"),
+    ("kk", "ФОРМАТТАЛДЫ • ТАПСЫРУҒА ДАЙЫН ЕМЕС"),
+])
+def test_incomplete_draft_offers_both_files(tmp_path, lang, title):
     source = tmp_path / "incomplete.docx"
     make_minimal_docx(source, complete=False)
+    original = Document(source)
+    original.sections[0].left_margin = 720000
+    original.save(source)
     with TestClient(app) as client:
-        with source.open("rb") as f:
-            r = client.post(
-                "/process",
-                data={"language": "en"},
-                files={"dissertation": (source.name, f.read(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
-                follow_redirects=False,
-            )
-        assert r.status_code == 303
-        result = client.get(r.headers["location"])
-        assert result.status_code == 200
-        assert "RESUBMIT BEFORE FORMATTING" in result.text
-        assert "Formatted dissertation" not in result.text
-        assert "Non-compliance report" in result.text
+        result = client.post("/process", data={"language": lang},
+                             files={"dissertation": (source.name, source.read_bytes())})
+        assert result.status_code == 200 and title in result.text
+        job = result.url.path.split("/")[-1]
+        docs = {}
+        for kind in ("formatted", "report"):
+            url = f"/download/{job}/{kind}"
+            assert url in result.text
+            response = client.get(url)
+            assert response.status_code == 200
+            docs[kind] = Document(io.BytesIO(response.content))
+        formatted = docs["formatted"]
+        assert formatted.sections[0].left_margin.cm == pytest.approx(2.54, abs=0.01)
+        assert [p.text for p in formatted.paragraphs] == [p.text for p in original.paragraphs]
+        assert docs["report"].paragraphs[0].text == title.split(" • ")[1]
+        assert sum(p.text.startswith("☐") for p in docs["report"].paragraphs) >= 4
+        client.post(f"/delete/{job}", data={"language": lang}, follow_redirects=False)
+        for kind in docs:
+            assert client.get(f"/download/{job}/{kind}").status_code == 404
 
 
 def test_ready_or_conditional_route_offers_report_and_formatted(tmp_path):

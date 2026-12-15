@@ -8,6 +8,7 @@ cutoff:
   missing_critical_components_greater_than: 2
   outcome: RESUBMIT
   output: NONCOMPLIANCE_REPORT.docx
+  formatted_copy_after_integrity_check: true
 rules:
   - id: SRC-001
     description: "Master's Project Regulation controls conflicts with APA guidance."

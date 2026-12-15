@@ -10,7 +10,7 @@ GitHub-deployable beta of the Narxoz Master’s dissertation submission-readines
 - **No database**.
 - **No dissertation retention after processing**; generated result files are temporary.
 
-The web layer cannot override the engine's `>2` missing-critical-component cutoff.
+More than two missing critical components means the draft is not ready for submission. Formatting still runs. The service releases the formatted copy only after the content preservation check passes.
 
 For exact deployment steps see [`DEPLOY_GITHUB_NETLIFY.md`](DEPLOY_GITHUB_NETLIFY.md).
 
@@ -22,7 +22,7 @@ For exact deployment steps see [`DEPLOY_GITHUB_NETLIFY.md`](DEPLOY_GITHUB_NETLIF
 4. Engine-controlled output:
    - `READY` → formatted dissertation + compliance report
    - `CONDITIONAL` → formatted dissertation + compliance report
-   - `RESUBMIT` → non-compliance report only
+   - `RESUBMIT` → formatted draft + non-compliance report with a checklist
 5. Student downloads the generated output(s).
 
 ## Privacy / retention

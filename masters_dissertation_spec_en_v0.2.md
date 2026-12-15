@@ -9,7 +9,7 @@ Scope: Master's dissertations/projects only; the institutional Regulation suppli
 
 ## 1. Product purpose
 
-The product is a submission-readiness and dissertation-compliance engine with a second-stage formatting capability. It must first decide whether a dissertation is sufficiently complete and structurally safe to format. It must not beautify a structurally defective submission.
+Readiness and technical formatting are separate. Format incomplete drafts when safe, then verify content preservation before releasing any formatted copy.
 
 Processing sequence:
 
@@ -127,8 +127,8 @@ A partially present component is not automatically `MISSING`.
 If **more than two** applicable critical components are `MISSING`:
 
 - submission state = `RESUBMIT`;
-- formatting is not performed;
-- only a full `NONCOMPLIANCE_REPORT.docx` is created.
+- release a formatted draft only after content verification;
+- a full `NONCOMPLIANCE_REPORT.docx` is created.
 
 The report still audits the entire document so the student can correct all identified issues in one cycle.
 
@@ -138,7 +138,7 @@ The report still audits the entire document so the student can correct all ident
 
 `CONDITIONAL`: no cutoff, but unresolved student actions remain. Output formatted DOCX + compliance report. Exactly two missing critical components is therefore eligible for formatting but remains conditional.
 
-`RESUBMIT`: more than two critical components are missing, or the DOCX is technically unsafe to process. Output non-compliance report only.
+`RESUBMIT`: more than two critical components are missing. Return a verified formatted draft and non-compliance report. Reject unsafe input or failed content verification separately.
 
 ## 6. Gate 3: internal-consistency checks
 
@@ -252,7 +252,7 @@ The report is always DOCX and contains:
 12. Student responsibility statement
 13. Resubmission checklist where applicable
 
-For `RESUBMIT`, the first page must make the status unmistakable and explain that formatting was not performed.
+For `RESUBMIT`, the first page must make the status unmistakable and explain which sections require attention.
 
 ## 12. Privacy and retention
 
